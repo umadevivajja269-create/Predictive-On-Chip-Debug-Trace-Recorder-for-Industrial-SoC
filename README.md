@@ -1,6 +1,7 @@
-# Predictive-On-Chip-Debug-Trace-Recorder-for-Industrial-SoC
-SystemVerilog RTL design of a predictive on-chip debug trace recorder for industrial SoC applications, featuring torque monitoring, predictive alerts, collision detection, circular trace buffering, and post-event data capture for debugging.
 
+# Predictive On-Chip Debug Trace Recorder for Industrial SoC
+
+**A SystemVerilog RTL-based predictive torque monitoring and event-triggered debug trace recording system for industrial SoC applications.**
 
 ---
 
@@ -8,13 +9,13 @@ SystemVerilog RTL design of a predictive on-chip debug trace recorder for indust
 
 Industrial robots perform operations such as lifting, moving, and handling objects. During these operations, unexpected torque increases or collisions may occur.
 
-When an abnormal event happens, engineers need information about the machine's behavior to understand what happened and investigate the cause.
+When an abnormal event happens, engineers need information about the machine's behavior to understand and investigate the event.
 
-This project presents a **Predictive On-Chip Debug Trace Recorder** using SystemVerilog RTL.
+This project presents a **Predictive On-Chip Debug Trace Recorder** implemented using SystemVerilog RTL.
 
 The design monitors incoming torque values, identifies abnormal torque conditions, generates predictive and collision alerts, and records torque samples for later analysis.
 
-It uses a 16-entry circular buffer to store torque history and captures the next 11 samples after collision detection. Once the required samples are recorded, the system automatically freezes the stored data.
+It uses a **16-entry circular buffer** to maintain recent torque history and captures the next **11 samples after collision detection**. Once the required samples are recorded, the system freezes the stored data.
 
 The complete design is implemented and verified through simulation using EDA Playground.
 
@@ -22,18 +23,18 @@ The complete design is implemented and verified through simulation using EDA Pla
 
 Consider an industrial robot performing a continuous operation.
 
-During normal operation, the torque values may change as the robot moves or handles different loads. Sometimes, the torque may increase unexpectedly and eventually exceed the configured collision limit.
+During normal operation, torque values change as the robot moves or handles different loads. Sometimes, torque may increase unexpectedly and eventually exceed the configured collision limit.
 
-When such an event occurs, simply knowing that a collision happened is not always enough. Engineers also need the recorded operating values to investigate the event.
+Knowing only that a collision occurred may not be sufficient for debugging. Engineers also need recorded operating values to investigate what happened.
 
 Some important challenges are:
 
 - Detecting abnormal torque variations during operation.
-- Providing a warning when configured abnormal conditions are detected.
-- Identifying when the torque exceeds the collision limit.
-- Maintaining useful torque history without requiring unlimited memory.
+- Generating warnings when configured abnormal conditions are detected.
+- Identifying when torque exceeds the collision limit.
+- Maintaining useful torque history with limited memory.
 - Recording additional samples after collision detection.
-- Preserving the captured data for later inspection.
+- Preserving captured data for later inspection.
 
 **The main problem addressed by this project is how to monitor torque conditions and preserve useful diagnostic samples using a limited hardware memory structure.**
 
@@ -70,11 +71,11 @@ This event also activates the post-collision trace recording process.
 
 ### 3.4 Circular Buffer for Efficient Memory Usage
 
-Storing every incoming torque value in a continuously expanding memory would require increasing storage capacity.
+Storing every incoming torque value in continuously expanding memory would require increasing storage capacity.
 
 To address this, the design uses a **16-entry Circular Buffer**.
 
-Think of it as a circular arrangement of 16 memory locations.
+Think of it as a circular arrangement of 16 memory locations:
 
 - Incoming torque values are stored one by one.
 - When the pointer reaches the last memory location, it returns to the first location.
@@ -89,13 +90,23 @@ It allows the design to maintain recent torque history using a fixed amount of m
 
 When collision is detected, the design starts recording the next 11 torque samples.
 
-After the 11th sample is stored, the freeze signal becomes active.
+After the 11th sample is stored:
 
-The recorder then stops updating the buffer, preserving its final contents for debugging and analysis.
+- The freeze signal becomes active.
+- Further memory writes are disabled.
+- The final recorded buffer contents are preserved.
 
-**Proposed System Outcome:** The design provides torque monitoring, warning generation, collision detection, circular memory reuse, post-collision data capture, and trace preservation in a single RTL architecture.
+**Proposed System Outcome:** The design combines torque monitoring, warning generation, collision detection, circular memory reuse, post-collision data capture, and trace preservation in a single RTL architecture.
 
-## 4. Internal Architecture
+## 4. System Block Diagram
+
+The following block diagram illustrates the overall architecture of the proposed Predictive On-Chip Debug Trace Recorder.
+
+It shows how torque input is monitored, how predictive alerts and collision conditions are detected, and how torque samples are stored in the circular trace buffer for post-event analysis.
+
+![System Block Diagram](block_diagram/system_architecture.png)
+
+## 5. Internal Architecture
 
 The design consists of the following functional blocks:
 
@@ -109,7 +120,7 @@ The design consists of the following functional blocks:
 | Capture Counter | Tracks the 11 post-collision samples. |
 | Freeze Control | Stops further memory writes after capture completion. |
 
-## 5. Design Specifications
+## 6. Design Specifications
 
 | Parameter | Value |
 |---|---|
@@ -126,7 +137,7 @@ The design consists of the following functional blocks:
 | Trace Completion | Automatic freeze |
 | Simulation Platform | EDA Playground |
 
-## 6. Step-by-Step Working Principle
+## 7. Step-by-Step Working Principle
 
 ### Stage 1: Normal Operation
 
@@ -190,9 +201,9 @@ After the 11th post-collision sample is recorded:
 - Further memory writes are disabled.
 - The final recorded buffer contents remain unchanged.
 
-Engineers can then inspect the captured torque data in the simulation.
+The captured torque data can then be inspected in the simulation.
 
-## 7. Verification and Testbench
+## 8. Verification and Testbench
 
 A SystemVerilog testbench is used to apply different torque values and verify the behavior of the design.
 
@@ -210,15 +221,16 @@ The testbench checks the following operations:
 
 The simulation results are examined using waveforms and simulator console messages.
 
-## 8. Simulation Results and Visual Evidence
+## 9. Simulation Results and Visual Evidence
 
-The following images demonstrate the important results obtained during simulation.
+The following screenshots demonstrate the important results obtained during simulation using EDA Playground.
 
-### 8.1 Complete RTL Simulation Waveform
+### 9.1 Complete RTL Simulation Waveform
 
 This waveform shows how the design signals change during normal operation, predictive warning generation, collision detection, memory recording, and final trace freeze.
 
 **Important signals:**
+
 - Clock and reset
 - Torque input
 - Predictive alert
@@ -226,33 +238,49 @@ This waveform shows how the design signals change during normal operation, predi
 - Memory pointer
 - Freeze completion
 
-![Complete RTL Simulation Waveform](results/waveform.png)
+![Complete RTL Simulation Waveform](simulation_results/waveform.png.png)
 
-### 8.2 Predictive Warning and Collision Alert
+### 9.2 Predictive Alert Generation
 
-The simulator console displays the alert messages when the corresponding conditions are detected.
+The following simulation outputs demonstrate predictive alert behavior under different torque conditions.
 
-This demonstrates the warning and collision detection behavior during simulation.
+**Predictive Alert - Scenario 1**
 
-![Predictive Warning and Collision Alert Messages](results/collision_alert.png)
+![Predictive Alert Scenario 1](simulation_results/Predict_Alert_1.png)
 
-### 8.3 Post-Collision Trace Capture
+**Predictive Alert - Scenario 2**
 
-This result shows the torque samples recorded after collision detection.
+![Predictive Alert Scenario 2](simulation_results/Predict_alert_2.png)
 
-The next 11 samples are captured using the circular trace buffer.
+### 9.3 Warning Threshold Detection
 
-![Post-Collision Trace Capture](results/trace_capture.png)
+This result demonstrates the warning condition when the monitored torque reaches or exceeds the configured warning threshold.
 
-### 8.4 Final Frozen Memory Data
+![Threshold Exceeded](simulation_results/threshold_exceesed.png)
+
+### 9.4 Collision Detection Alert
+
+When the input torque exceeds the configured torque limit, the design generates a collision alert and initiates post-collision trace capture.
+
+![Collision Alert](simulation_results/Collision_Alert.png)
+
+### 9.5 Post-Collision Recorded Trace Data
+
+This result shows the recorded torque samples stored in the circular trace buffer after collision detection.
+
+The next 11 samples are captured using the existing memory locations.
+
+![Recorded Trace Data](simulation_results/Forensic_Data.png)
+
+### 9.6 Final Frozen Memory Data
 
 After all 11 post-collision samples are recorded, the freeze signal becomes active.
 
-The final memory contents are inspected to verify that the recorded data is preserved and no further writes occur.
+The final memory contents are inspected to verify that the recorded data is preserved and further writes are prevented.
 
-![Final Frozen Trace Data](results/frozen_trace.png)
+![Trace Freeze](simulation_results/Trace%20Freeze.png)
 
-## 9. Advantages
+## 10. Advantages
 
 - **Early Warning Indication:** Identifies configured abnormal torque conditions before the collision threshold is necessarily reached.
 - **Collision Detection:** Detects when the torque input exceeds the configured torque limit.
@@ -263,7 +291,7 @@ The final memory contents are inspected to verify that the recorded data is pres
 - **Hardware-Oriented Design:** Implements monitoring and recording operations using SystemVerilog RTL.
 - **Simulation Verification:** Allows internal signal behavior and recorded data to be examined through waveforms and console output.
 
-## 10. Key Technical Contributions
+## 11. Key Technical Contributions
 
 This project demonstrates the integration of:
 
@@ -275,59 +303,59 @@ This project demonstrates the integration of:
 6. Controlled trace freeze mechanism.
 7. SystemVerilog-based RTL verification.
 
-## 11. Future Scope and Advanced Enhancements
+## 12. Future Scope and Advanced Enhancements
 
 The current design can be extended into a more intelligent and scalable SoC monitoring platform.
 
-### 11.1 AI/ML-Based Predictive Monitoring
+### 12.1 AI/ML-Based Predictive Monitoring
 
 - Integrate lightweight machine learning algorithms to identify abnormal operating patterns.
 - Analyze historical data to recognize potential failure patterns.
 - Improve predictive monitoring through pattern-based analysis.
 
-### 11.2 Multi-Parameter Monitoring
+### 12.2 Multi-Parameter Monitoring
 
 - Extend monitoring beyond torque measurements.
 - Integrate temperature, voltage, current, and other operating parameters.
 - Correlate multiple parameters to identify abnormal system behavior.
 
-### 11.3 Adaptive Threshold Management
+### 12.3 Adaptive Threshold Management
 
 - Introduce dynamically configurable monitoring thresholds.
 - Adjust threshold values according to operating conditions.
 - Improve monitoring flexibility under different workloads.
 
-### 11.4 Multi-Core Synchronization
+### 12.4 Multi-Core Synchronization
 
 - Extend the architecture to support multiple processing cores.
 - Synchronize event-triggered trace capture across different cores.
 - Explore coordinated debugging in high-performance Multi-Processor SoCs (MPSoCs).
 
-### 11.5 Advanced Trace Compression
+### 12.5 Advanced Trace Compression
 
-- Explore hardware-friendly data compression techniques such as Huffman coding.
+- Explore hardware-friendly data compression techniques.
 - Reduce the storage required for recorded diagnostic data.
 - Store more trace information within a limited memory capacity.
 
-### 11.6 Secure Trace Data
+### 12.6 Secure Trace Data
 
 - Introduce hardware-level encryption for sensitive diagnostic information.
 - Protect recorded data during debugging and transfer.
 - Explore secure access control for debug interfaces.
 
-### 11.7 IoT and Cloud Integration
+### 12.7 IoT and Cloud Integration
 
 - Connect the monitoring platform with IoT-based monitoring systems.
 - Enable remote access to diagnostic information through cloud connectivity.
 - Explore centralized monitoring of multiple industrial systems.
 
-### 11.8 Mobile and Remote Notifications
+### 12.8 Mobile and Remote Notifications
 
 - Develop external monitoring interfaces for displaying system alerts.
 - Explore mobile application notifications and remote alert delivery.
 - Provide engineers with convenient access to diagnostic information.
 
-### 11.9 Full SoC-Level Monitoring
+### 12.9 Full SoC-Level Monitoring
 
 - Expand monitoring to CPU, memory, bus interfaces, and other internal SoC components.
 - Capture multiple internal diagnostic signals.
@@ -337,7 +365,7 @@ The current design can be extended into a more intelligent and scalable SoC moni
 
 The system can evolve from a torque-based trace recorder into an intelligent SoC monitoring platform by combining predictive analytics, multi-parameter monitoring, secure trace storage, and connected diagnostic capabilities.
 
-## 12. Technologies and Tools
+## 13. Technologies and Tools
 
 | Category | Technology |
 |---|---|
@@ -347,7 +375,7 @@ The system can evolve from a torque-based trace recorder into an intelligent SoC
 | Verification | SystemVerilog Testbench |
 | Result Analysis | Simulation Waveforms and Console Output |
 
-## 13. Project Information
+## 14. Project Information
 
 **Project Title:** Predictive On-Chip Debug Trace Recorder for Industrial SoC
 
@@ -358,7 +386,20 @@ The system can evolve from a torque-based trace recorder into an intelligent SoC
 **Primary Objective:** To demonstrate predictive torque monitoring and event-triggered diagnostic data recording using a structured SystemVerilog RTL architecture.
 
 ---
+## 15. Conclusion
+
+This project demonstrates a SystemVerilog-based Predictive On-Chip Debug Trace Recorder designed to monitor torque conditions and preserve important diagnostic data during abnormal events.
+
+The design combines slope-based predictive warning, threshold-based monitoring, collision detection, a 16-entry circular trace buffer, and event-triggered recording of 11 post-collision samples.
+
+The circular buffer makes efficient use of fixed memory locations by reusing storage, while the automatic freeze mechanism preserves the captured data after the required samples have been recorded.
+
+Through EDA Playground simulation and SystemVerilog testbench verification, the project demonstrates how hardware-based monitoring and trace recording can support debugging and analysis of abnormal operating conditions in industrial SoC applications.
+
+**Overall, this project provides a foundation for developing more advanced on-chip monitoring and diagnostic architectures with future enhancements such as multi-parameter monitoring, adaptive thresholds, secure trace storage, and intelligent predictive analysis.**
 
 ### Author's Note
 
 This project is developed as an RTL simulation prototype to explore hardware-based monitoring, collision detection, circular memory management, and event-triggered diagnostic trace recording for industrial SoC applications.
+
+The demonstrated functionality is verified through simulation. Physical industrial deployment, hardware integration, and measured power or area optimization are outside the scope of the current implementation.
